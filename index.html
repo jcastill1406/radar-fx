@@ -2821,10 +2821,12 @@ function runScanner() {
   const pairsObj = data.pairs;
   for (const p in pairsObj) {
     const pd = pairsObj[p];
-    const accion = (pd.accion || '').toLowerCase();
+    const accion = ((pd.rec && pd.rec.accion) || pd.accion || '').toLowerCase();
     if (accion.includes('compra')) buys++;
     else if (accion.includes('venta')) sells++;
-    if (pd.noticias && pd.noticias.length > 0) withNews++;
+    const hasN = pd.noticias && pd.noticias.length > 0 &&
+      !(pd.noticias.length === 1 && pd.noticias[0].toLowerCase().includes('ninguna'));
+    if (hasN) withNews++;
   }
   document.getElementById('scanBuys').textContent = buys;
   document.getElementById('scanSells').textContent = sells;
@@ -2834,9 +2836,10 @@ function runScanner() {
   const results = [];
   for (const pairName in pairsObj) {
     const pd = pairsObj[pairName];
-    const accion = (pd.accion || '').toLowerCase();
+    const accion = ((pd.rec && pd.rec.accion) || pd.accion || '').toLowerCase();
     const vol = (pd.volatilidad || 'media').toLowerCase();
-    const hasNews = pd.noticias && pd.noticias.length > 0;
+    const hasNews = pd.noticias && pd.noticias.length > 0 &&
+      !(pd.noticias.length === 1 && pd.noticias[0].toLowerCase().includes('ninguna'));
 
     // Direction filter
     let dirMatch = false;
@@ -2853,6 +2856,7 @@ function runScanner() {
     if (scanFilterNews === 'con' && !hasNews) continue;
     if (scanFilterNews === 'sin' && hasNews) continue;
 
+    // accion ya está normalizado arriba (lowercase)
     results.push({ pairName, pd, accion, vol, hasNews });
   }
 
